@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✨ Celebration Wish Generator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0d0a1a;
+    --surface: #16112b;
+    --surface2: #1e1838;
+    --border: rgba(255,255,255,0.08);
+    --accent: #f5c842;
+    --accent2: #e8609a;
+    --accent3: #5ee7b7;
+    --text: #f0eaff;
+    --muted: #8a82a8;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  .bg-orbs {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0;
+  }
+  .orb {
+    position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.18;
+  }
+  .orb1 { width: 400px; height: 400px; background: var(--accent2); top: -100px; right: -50px; }
+  .orb2 { width: 350px; height: 350px; background: var(--accent); bottom: -80px; left: -60px; }
+  .orb3 { width: 250px; height: 250px; background: var(--accent3); top: 50%; left: 40%; }
+
+  .container {
+    position: relative; z-index: 1;
+    max-width: 820px; margin: 0 auto; padding: 32px 20px 60px;
+  }
+
+  header {
+    text-align: center; margin-bottom: 36px;
+  }
+  header .tag {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #000;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.15em;
+    text-transform: uppercase; padding: 4px 14px; border-radius: 50px;
+    margin-bottom: 14px;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  header p {
+    color: var(--muted); font-size: 14px; margin-top: 10px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 18px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title::before {
+    content: ''; display: block; width: 3px; height: 14px;
+    background: var(--accent); border-radius: 2px;
+  }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  @media(max-width: 580px) {
+    .grid2 { grid-template-columns: 1fr; }
+  }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label {
+    font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: 0.04em;
+  }
+  .field input, .field select, .field textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; padding: 10px 13px;
+    outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--accent2);
+    box-shadow: 0 0 0 3px rgba(232,96,154,0.15);
+  }
+  .field input::placeholder, .field textarea::placeholder { color: var(--muted); opacity: 0.6; }
+  .field select option { background: var(--surface2); }
+  .field textarea { resize: vertical; min-height: 70px; }
+
+  .occasion-grid {
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .occasion-pill {
+    cursor: pointer; padding: 7px 14px;
+    border-radius: 50px;
+    border: 1.5px solid var(--border);
+    background: var(--surface2);
+    font-size: 13px; font-weight: 500; color: var(--muted);
+    transition: all 0.2s; user-select: none;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .occasion-pill:hover { border-color: var(--accent2); color: var(--text); }
+  .occasion-pill.active {
+    background: linear-gradient(135deg, var(--accent2), #c040a0);
+    border-color: transparent; color: #fff;
+    box-shadow: 0 3px 12px rgba(232,96,154,0.35);
+  }
+  .occasion-pill .icon { font-size: 15px; }
+
+  .dialect-section { margin-bottom: 14px; }
+  .dialect-section-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 8px; margin-top: 6px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    cursor: pointer;
+    padding: 5px 12px;
+    border-radius: 50px;
+    border: 1.5px solid var(--border);
+    background: var(--surface2);
+    font-size: 12px; color: var(--muted);
+    transition: all 0.18s; user-select: none;
+  }
+  .chip:hover { border-color: var(--accent3); color: var(--text); }
+  .chip.active {
+    background: linear-gradient(135deg, #1a5c48, #0e3d2f);
+    border-color: var(--accent3); color: var(--accent3);
+    box-shadow: 0 2px 8px rgba(94,231,183,0.2);
+  }
+
+  .length-labels {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--muted); margin-top: 6px;
+  }
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 5px;
+    background: var(--surface2); border-radius: 5px; outline: none;
+    border: 1px solid var(--border);
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    cursor: pointer; box-shadow: 0 2px 8px rgba(232,96,154,0.4);
+  }
+  .length-current {
+    font-size: 12px; font-weight: 600; color: var(--accent);
+    text-align: right; margin-top: 4px;
+  }
+
+  /* API Key section */
+  .api-notice {
+    background: rgba(245,200,66,0.08);
+    border: 1px solid rgba(245,200,66,0.25);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .api-notice strong { color: var(--accent); }
+  .api-notice a { color: var(--accent2); }
+
+  .btn-generate {
+    width: 100%; padding: 16px;
+    background: linear-gradient(135deg, var(--accent2) 0%, #9b30e0 50%, var(--accent) 100%);
+    color: #fff; border: none; border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px; font-weight: 700; letter-spacing: 0.02em;
+    cursor: pointer; position: relative; overflow: hidden;
+    transition: transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 4px 24px rgba(155,48,224,0.35);
+  }
+  .btn-generate:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(155,48,224,0.5);
+  }
+  .btn-generate:active { transform: translateY(0); }
+  .btn-generate:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+  .btn-generate .shimmer {
+    position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    animation: shimmer 2s infinite;
+  }
+  @keyframes shimmer { to { left: 150%; } }
+
+  #output-section { display: none; margin-top: 20px; }
+  .output-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .output-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 20px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .output-meta { font-size: 11px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+  .btn-copy {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--accent3); padding: 6px 14px; border-radius: 8px;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-copy:hover { background: var(--accent3); color: #000; }
+  .output-body {
+    padding: 24px;
+    font-family: 'Playfair Display', serif;
+    font-size: 15px; line-height: 1.85;
+    color: var(--text); white-space: pre-wrap;
+  }
+  .output-actions {
+    display: flex; gap: 10px; padding: 14px 20px;
+    border-top: 1px solid var(--border);
+  }
+  .btn-regen {
+    flex: 1; padding: 10px;
+    background: transparent; border: 1px solid var(--accent2);
+    color: var(--accent2); border-radius: 9px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-regen:hover { background: var(--accent2); color: #fff; }
+
+  .loading-dots { display: none; text-align: center; padding: 30px; }
+  .loading-dots span {
+    display: inline-block; width: 8px; height: 8px;
+    border-radius: 50%; background: var(--accent2); margin: 0 4px;
+    animation: dot-bounce 1.2s ease-in-out infinite;
+  }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; background: #9b30e0; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; background: var(--accent); }
+  @keyframes dot-bounce {
+    0%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-10px); }
+  }
+
+  .error-msg {
+    color: #ff6b6b; font-size: 13px; text-align: center;
+    padding: 14px; display: none;
+  }
+
+  footer {
+    text-align: center; margin-top: 40px;
+    font-size: 12px; color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-orbs">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<div class="container">
+
+  <header>
+    <div class="tag">✨ AI Celebration Writer</div>
+    <h1>Wish them something unforgettable</h1>
+    <p>Craft heartfelt messages for every occasion — in any voice, any style</p>
+  </header>
+
+  <!-- API KEY -->
+  <div class="api-notice">
+    <strong>🔑 Anthropic API Key required.</strong> This app calls the Claude API directly from your browser.
+    Get your key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>.
+    Your key is never stored — it stays in your browser session only.
+  </div>
+  <div class="card">
+    <div class="card-title">API Key</div>
+    <div class="field">
+      <label>Anthropic API Key</label>
+      <input type="password" id="api-key" placeholder="sk-ant-…">
+    </div>
+  </div>
+
+  <!-- OCCASION -->
+  <div class="card">
+    <div class="card-title">Occasion</div>
+    <div class="occasion-grid">
+      <div class="occasion-pill active" data-occ="Birthday" onclick="selectOccasion(this)"><span class="icon">🎂</span>Birthday</div>
+      <div class="occasion-pill" data-occ="Anniversary" onclick="selectOccasion(this)"><span class="icon">💍</span>Anniversary</div>
+      <div class="occasion-pill" data-occ="Retirement" onclick="selectOccasion(this)"><span class="icon">🏖️</span>Retirement</div>
+      <div class="occasion-pill" data-occ="Wedding" onclick="selectOccasion(this)"><span class="icon">👰</span>Wedding</div>
+      <div class="occasion-pill" data-occ="New Baby" onclick="selectOccasion(this)"><span class="icon">👶</span>New Baby</div>
+      <div class="occasion-pill" data-occ="Graduation" onclick="selectOccasion(this)"><span class="icon">🎓</span>Graduation</div>
+      <div class="occasion-pill" data-occ="New Job / Promotion" onclick="selectOccasion(this)"><span class="icon">🚀</span>New Job</div>
+      <div class="occasion-pill" data-occ="Farewell / Moving Away" onclick="selectOccasion(this)"><span class="icon">✈️</span>Farewell</div>
+      <div class="occasion-pill" data-occ="Get Well Soon" onclick="selectOccasion(this)"><span class="icon">🌷</span>Get Well</div>
+      <div class="occasion-pill" data-occ="Thank You" onclick="selectOccasion(this)"><span class="icon">🙏</span>Thank You</div>
+      <div class="occasion-pill" data-occ="Christmas / Festive" onclick="selectOccasion(this)"><span class="icon">🎄</span>Christmas</div>
+      <div class="occasion-pill" data-occ="Eid Mubarak" onclick="selectOccasion(this)"><span class="icon">🌙</span>Eid</div>
+      <div class="occasion-pill" data-occ="Diwali" onclick="selectOccasion(this)"><span class="icon">🪔</span>Diwali</div>
+    </div>
+  </div>
+
+  <!-- DETAILS -->
+  <div class="card">
+    <div class="card-title">Details</div>
+    <div class="grid2">
+      <div class="field">
+        <label>Person being wished 🎯</label>
+        <input type="text" id="recipient" placeholder="e.g. Sarah, Dr. Patel, Grandma…">
+      </div>
+      <div class="field">
+        <label>Who is wishing 💌</label>
+        <input type="text" id="sender" placeholder="e.g. The whole team, Your nephew Tom…">
+      </div>
+    </div>
+    <div style="height:14px"></div>
+    <div id="occasion-number-row" class="field" style="max-width:300px">
+      <label id="occasion-number-label">Which birthday? 🎈</label>
+      <input type="text" id="occasion-number" placeholder="e.g. 40th, 25th, 50th…">
+    </div>
+    <div style="height:14px"></div>
+    <div class="field">
+      <label>Extra context (optional) ✍️</label>
+      <textarea id="extra-context" placeholder="e.g. They love cricket, just became a grandparent, relocating to New Zealand, 30 years of NHS service…"></textarea>
+    </div>
+  </div>
+
+  <!-- STYLE & DIALECT -->
+  <div class="card">
+    <div class="card-title">Voice & Style</div>
+
+    <div class="dialect-section">
+      <div class="dialect-section-label">🇬🇧 British & Irish</div>
+      <div class="chips">
+        <div class="chip" onclick="toggleChip(this)">Geordie</div>
+        <div class="chip" onclick="toggleChip(this)">Scouse</div>
+        <div class="chip" onclick="toggleChip(this)">Cockney</div>
+        <div class="chip" onclick="toggleChip(this)">Scots</div>
+        <div class="chip" onclick="toggleChip(this)">Welsh</div>
+        <div class="chip" onclick="toggleChip(this)">Yorkshire</div>
+        <div class="chip" onclick="toggleChip(this)">Brummie</div>
+        <div class="chip" onclick="toggleChip(this)">Queen's English</div>
+        <div class="chip" onclick="toggleChip(this)">Received Pronunciation</div>
+      </div>
+    </div>
+
+    <div class="dialect-section">
+      <div class="dialect-section-label">🇺🇸 American</div>
+      <div class="chips">
+        <div class="chip" onclick="toggleChip(this)">Southern US</div>
+        <div class="chip" onclick="toggleChip(this)">Northeast US</div>
+        <div class="chip" onclick="toggleChip(this)">AAVE</div>
+        <div class="chip" onclick="toggleChip(this)">Midwest Friendly</div>
+        <div class="chip" onclick="toggleChip(this)">Valley Girl</div>
+        <div class="chip" onclick="toggleChip(this)">New York</div>
+      </div>
+    </div>
+
+    <div class="dialect-section">
+      <div class="dialect-section-label">🌍 World Englishes</div>
+      <div class="chips">
+        <div class="chip" onclick="toggleChip(this)">Caribbean</div>
+        <div class="chip" onclick="toggleChip(this)">Nigerian English</div>
+        <div class="chip" onclick="toggleChip(this)">South African</div>
+        <div class="chip" onclick="toggleChip(this)">Australian</div>
+        <div class="chip" onclick="toggleChip(this)">Indian English</div>
+        <div class="chip" onclick="toggleChip(this)">Singlish</div>
+      </div>
+    </div>
+
+    <div class="dialect-section">
+      <div class="dialect-section-label">📅 Generational</div>
+      <div class="chips">
+        <div class="chip" onclick="toggleChip(this)">Baby Boomer</div>
+        <div class="chip" onclick="toggleChip(this)">Gen X</div>
+        <div class="chip" onclick="toggleChip(this)">Millennial</div>
+        <div class="chip" onclick="toggleChip(this)">Gen Z</div>
+        <div class="chip" onclick="toggleChip(this)">Gen Alpha</div>
+      </div>
+    </div>
+
+    <div class="dialect-section">
+      <div class="dialect-section-label">🎭 Tone & Style</div>
+      <div class="chips">
+        <div class="chip active" onclick="toggleChip(this)">Warm & Heartfelt</div>
+        <div class="chip" onclick="toggleChip(this)">Cheeky & Witty</div>
+        <div class="chip" onclick="toggleChip(this)">Formal</div>
+        <div class="chip" onclick="toggleChip(this)">Casual</div>
+        <div class="chip" onclick="toggleChip(this)">Poetic</div>
+        <div class="chip" onclick="toggleChip(this)">Funny & Roasty</div>
+        <div class="chip" onclick="toggleChip(this)">Nostalgic</div>
+        <div class="chip" onclick="toggleChip(this)">Inspirational</div>
+        <div class="chip" onclick="toggleChip(this)">Sentimental</div>
+        <div class="chip" onclick="toggleChip(this)">Philosophical</div>
+        <div class="chip" onclick="toggleChip(this)">Romantic</div>
+        <div class="chip" onclick="toggleChip(this)">Rhyming</div>
+        <div class="chip" onclick="toggleChip(this)">Limerick</div>
+        <div class="chip" onclick="toggleChip(this)">Dramatic / Theatrical</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LENGTH -->
+  <div class="card">
+    <div class="card-title">Message Length</div>
+    <input type="range" id="length-slider" min="1" max="5" value="2" oninput="updateLengthLabel()">
+    <div class="length-labels">
+      <span>Tweet-short</span><span>A few lines</span><span>Card-length</span><span>Letter</span><span>Epic speech</span>
+    </div>
+    <div class="length-current" id="length-display">A few lines</div>
+  </div>
+
+  <button class="btn-generate" id="gen-btn" onclick="generate()">
+    <span class="shimmer"></span>
+    ✨ Generate My Message
+  </button>
+
+  <div class="error-msg" id="error-msg"></div>
+
+  <div id="output-section">
+    <div class="loading-dots" id="loading">
+      <span></span><span></span><span></span>
+    </div>
+    <div class="output-card" id="output-card" style="display:none">
+      <div class="output-header">
+        <div class="output-meta" id="output-meta"></div>
+        <button class="btn-copy" onclick="copyText()">Copy ✓</button>
+      </div>
+      <div class="output-body" id="output-body"></div>
+      <div class="output-actions">
+        <button class="btn-regen" onclick="generate()">🔄 Regenerate</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Powered by Claude (Anthropic) · Your API key is never stored
+  </footer>
+
+</div>
+
+<script>
+let currentOccasion = 'Birthday';
+
+const lengthLabels = ['Tweet-short', 'A few lines', 'Card-length', 'Letter', 'Epic speech'];
+const lengthInstructions = [
+  '1-2 sentences maximum. Very punchy and brief.',
+  '3-5 sentences. Perfect for a card.',
+  '2-3 short paragraphs. Warm and balanced.',
+  '4-6 paragraphs. Thoughtful and personal.',
+  '8+ paragraphs. A full speech or letter — elaborate, emotional, detailed.'
+];
+
+function selectOccasion(el) {
+  document.querySelectorAll('.occasion-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  currentOccasion = el.dataset.occ;
+
+  const numRow = document.getElementById('occasion-number-row');
+  const numLabel = document.getElementById('occasion-number-label');
+  const numInput = document.getElementById('occasion-number');
+
+  if (['Birthday','Anniversary','Wedding'].includes(currentOccasion)) {
+    numRow.style.display = 'flex';
+    if (currentOccasion === 'Birthday') {
+      numLabel.textContent = 'Which birthday? 🎈';
+      numInput.placeholder = 'e.g. 40th, 21st, 70th…';
+    } else if (currentOccasion === 'Anniversary') {
+      numLabel.textContent = 'Which anniversary? 💍';
+      numInput.placeholder = 'e.g. 25th, Golden, 10th…';
+    } else {
+      numLabel.textContent = 'Years together? 💑';
+      numInput.placeholder = 'e.g. 3 years together';
+    }
+  } else {
+    numRow.style.display = 'none';
+  }
+}
+
+function toggleChip(el) {
+  el.classList.toggle('active');
+}
+
+function updateLengthLabel() {
+  const v = parseInt(document.getElementById('length-slider').value);
+  document.getElementById('length-display').textContent = lengthLabels[v-1];
+}
+
+function getActiveChips() {
+  return Array.from(document.querySelectorAll('.chip.active')).map(c => c.textContent.trim());
+}
+
+async function generate() {
+  const apiKey = document.getElementById('api-key').value.trim();
+  const recipient = document.getElementById('recipient').value.trim();
+  const sender = document.getElementById('sender').value.trim();
+  const occasionNumber = document.getElementById('occasion-number').value.trim();
+  const extra = document.getElementById('extra-context').value.trim();
+  const styles = getActiveChips();
+  const lengthVal = parseInt(document.getElementById('length-slider').value);
+  const lengthLabel = lengthLabels[lengthVal - 1];
+  const lengthInstr = lengthInstructions[lengthVal - 1];
+
+  const errEl = document.getElementById('error-msg');
+  errEl.style.display = 'none';
+
+  if (!apiKey) {
+    errEl.style.display = 'block';
+    errEl.textContent = 'Please enter your Anthropic API key above. 🔑';
+    return;
+  }
+  if (!recipient) {
+    errEl.style.display = 'block';
+    errEl.textContent = 'Please enter the name of the person being wished! 🎯';
+    return;
+  }
+
+  const btn = document.getElementById('gen-btn');
+  btn.disabled = true;
+  btn.textContent = '✨ Generating…';
+
+  const outputSection = document.getElementById('output-section');
+  const loading = document.getElementById('loading');
+  const outputCard = document.getElementById('output-card');
+  outputSection.style.display = 'block';
+  loading.style.display = 'block';
+  outputCard.style.display = 'none';
+  outputSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  const occasionStr = occasionNumber ? `${occasionNumber} ${currentOccasion}` : currentOccasion;
+  const stylesStr = styles.length > 0 ? styles.join(', ') : 'Warm & Heartfelt';
+
+  const prompt = `Write a ${currentOccasion.toLowerCase()} wish message with the following specifications:
+
+Occasion: ${occasionStr}
+For: ${recipient}${sender ? `\nFrom: ${sender}` : ''}${extra ? `\nExtra context: ${extra}` : ''}
+Style/Dialect/Tone: ${stylesStr}
+Length: ${lengthInstr}
+
+Important instructions:
+- Authentically incorporate the requested dialect(s) and generational voice(s) if specified
+- Make it feel genuinely personal using the name and any context provided
+- For dialect: use characteristic vocabulary, expressions, and phrasing naturally — don't overdo it, but make it unmistakably that voice
+- For generational voices: Gen Z uses "lowkey", "no cap", "slay", "it's giving", etc; Gen Alpha uses "rizz", "sigma", "skibidi", etc; Millennial might use nostalgic references; Boomer might be wholesome and earnest
+- Output only the message itself — no title, no explanation, no metadata`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error?.message || `HTTP ${response.status}`);
+    }
+
+    const data = await response.json();
+    const text = data.content?.find(b => b.type === 'text')?.text || 'Could not generate message.';
+
+    document.getElementById('output-body').textContent = text;
+    document.getElementById('output-meta').textContent = `${occasionStr} · ${stylesStr} · ${lengthLabel}`;
+    loading.style.display = 'none';
+    outputCard.style.display = 'block';
+
+  } catch (err) {
+    loading.style.display = 'none';
+    errEl.style.display = 'block';
+    errEl.textContent = `Error: ${err.message}`;
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '<span class="shimmer"></span>✨ Generate My Message';
+}
+
+async function copyText() {
+  const text = document.getElementById('output-body').textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    const btn = document.querySelector('.btn-copy');
+    btn.textContent = 'Copied! ✓';
+    setTimeout(() => btn.textContent = 'Copy ✓', 2000);
+  } catch {}
+}
+
+updateLengthLabel();
+selectOccasion(document.querySelector('.occasion-pill.active'));
+</script>
+</body>
+</html>
